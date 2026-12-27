@@ -1,0 +1,21 @@
+# Run in Bash on x86_64 Linux, starting inside hello-shared/
+# Needs: make, file, wget, xz-utils
+
+# Toolchain setup
+wget -P "$HOME" https://toolchains.bootlin.com/downloads/releases/toolchains/aarch64/tarballs/aarch64--glibc--stable-2026.08-1.tar.xz
+tar -xf "$HOME/aarch64--glibc--stable-2026.08-1.tar.xz" -C "$HOME"
+export PATH="$HOME/aarch64--glibc--stable-2026.08-1/bin:$PATH"
+export CROSS_COMPILE=aarch64-linux-
+
+# Clean and build
+make clean
+make
+
+# Check the architecture
+file hello libmessage.so
+
+# Check dependencies, search path and symbols
+"${CROSS_COMPILE}readelf" -d hello
+"${CROSS_COMPILE}readelf" -d libmessage.so
+"${CROSS_COMPILE}readelf" -Ws hello
+"${CROSS_COMPILE}readelf" -Ws libmessage.so
